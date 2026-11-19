@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GitHub Tab Closer</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>GitHub Tab Closer</h1>
+        <button id="rescan" type="button">Rescan</button>
+      </header>
+      <p id="summary" role="status">Checking GitHub tabs…</p>
+      <p id="details" hidden></p>
+      <ul id="matches" aria-label="Tabs ready to close" tabindex="0" hidden></ul>
+      <footer id="actions" hidden>
+        <button id="close-tabs" type="button"></button>
+      </footer>
+    </main>
+  </body>
+</html>

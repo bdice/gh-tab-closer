@@ -1,0 +1,120 @@
+const api = globalThis.browser ?? globalThis.chrome;
+const rescan = document.querySelector("#rescan");
+const summary = document.querySelector("#summary");
+const details = document.querySelector("#details");
+const list = document.querySelector("#matches");
+const actions = document.querySelector("#actions");
+const closeTabs = document.querySelector("#close-tabs");
+
+let matches = [];
+
+function tabs(count) {
+  return `${count} ${count === 1 ? "tab" : "tabs"}`;
+}
+
+function showDetails(text = "") {
+  details.textContent = text;
+  details.hidden = !text;
+}
+
+function renderMatches() {
+  list.replaceChildren();
+  for (const match of matches) {
+    const entry = document.createElement("li");
+    const description = document.createElement("div");
+    const title = document.createElement("div");
+    const state = document.createElement("span");
+    title.className = "tab-title";
+    title.textContent = match.title || match.label;
+    description.append(title);
+
+    if (match.title && match.label && match.title !== match.label) {
+      const label = document.createElement("div");
+      label.className = "tab-label";
+      label.textContent = match.label;
+      description.append(label);
+    }
+
+    state.className = "state";
+    if (match.state === "merged") {
+      state.classList.add("state-merged");
+      state.textContent = "Merged";
+    } else {
+      state.textContent = "Closed";
+    }
+
+    entry.append(description, state);
+    list.append(entry);
+  }
+
+  list.hidden = matches.length === 0;
+  actions.hidden = list.hidden;
+  closeTabs.textContent = `Close ${tabs(matches.length)}`;
+}
+
+async function send(message) {
+  const result = await api.runtime.sendMessage(message);
+  if (!result || result.error) {
+    throw new Error(result?.error);
+  }
+  return result;
+}
+
+async function scan() {
+  rescan.disabled = true;
+  matches = [];
+  renderMatches();
+  summary.textContent = "Checking GitHub tabs…";
+  showDetails();
+
+  try {
+    const result = await send({ type: "scan" });
+    matches = result.matches;
+    renderMatches();
+
+    if (matches.length) {
+      summary.textContent = `${tabs(matches.length)} ready to close`;
+    } else if (result.total) {
+      summary.textContent = "No closed or merged tabs found";
+    } else {
+      summary.textContent = "No GitHub issue or pull request tabs found";
+    }
+
+    const counts = [];
+    if (result.open) counts.push(`${tabs(result.open)} still open.`);
+    if (result.unknown) counts.push(`Couldn't verify ${tabs(result.unknown)}.`);
+    showDetails(counts.join(" "));
+  } catch (error) {
+    summary.textContent = error.message || "Couldn't scan GitHub tabs.";
+  } finally {
+    rescan.disabled = false;
+  }
+}
+
+async function closeMatches() {
+  closeTabs.disabled = true;
+  rescan.disabled = true;
+  summary.textContent = "Verifying and closing tabs…";
+  showDetails();
+
+  try {
+    const result = await send({ type: "close", matches });
+    matches = [];
+    renderMatches();
+    summary.textContent = result.closed ? `Closed ${tabs(result.closed)}` : "No tabs closed";
+    if (result.skipped) showDetails(`Skipped ${tabs(result.skipped)}. Rescan to check them again.`);
+  } catch (error) {
+    summary.textContent = error.message || "Couldn't finish closing tabs.";
+    matches = [];
+    renderMatches();
+    showDetails("Rescan to see which tabs are still open.");
+  } finally {
+    closeTabs.disabled = false;
+    rescan.disabled = false;
+    rescan.focus();
+  }
+}
+
+rescan.addEventListener("click", scan);
+closeTabs.addEventListener("click", closeMatches);
+scan();
