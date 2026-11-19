@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub Tab Closer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Close tabs for closed GitHub issues and closed or merged pull requests.",
   "permissions": ["scripting"],
   "host_permissions": ["https://github.com/*", "https://api.github.com/*"],

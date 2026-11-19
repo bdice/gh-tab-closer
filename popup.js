@@ -1,12 +1,16 @@
 const api = globalThis.browser ?? globalThis.chrome;
 const rescan = document.querySelector("#rescan");
 const summary = document.querySelector("#summary");
+const progress = document.querySelector("#progress");
+const progressBar = document.querySelector("#progress-bar");
+const progressCount = document.querySelector("#progress-count");
 const details = document.querySelector("#details");
 const list = document.querySelector("#matches");
 const actions = document.querySelector("#actions");
 const closeTabs = document.querySelector("#close-tabs");
 
 let matches = [];
+let activeRequest;
 
 function tabs(count) {
   return `${count} ${count === 1 ? "tab" : "tabs"}`;
@@ -53,12 +57,33 @@ function renderMatches() {
 }
 
 async function send(message) {
-  const result = await api.runtime.sendMessage(message);
-  if (!result || result.error) {
-    throw new Error(result?.error);
+  const requestId = crypto.randomUUID();
+  activeRequest = { requestId, verb: message.type === "scan" ? "checked" : "processed" };
+  progressBar.removeAttribute("value");
+  progressCount.hidden = true;
+  progress.hidden = false;
+  try {
+    const result = await api.runtime.sendMessage({ ...message, requestId });
+    if (!result || result.error) {
+      throw new Error(result?.error);
+    }
+    return result;
+  } finally {
+    activeRequest = undefined;
+    progress.hidden = true;
   }
-  return result;
 }
+
+api.runtime.onMessage.addListener((message) => {
+  if (message?.type !== "progress" || !activeRequest || message.requestId !== activeRequest.requestId) return;
+
+  const { completed, total } = message;
+  if (completed < progressBar.value) return;
+  progressBar.max = total;
+  progressBar.value = completed;
+  progressCount.textContent = `${completed} of ${tabs(total)} ${activeRequest.verb}`;
+  progressCount.hidden = false;
+});
 
 async function scan() {
   rescan.disabled = true;

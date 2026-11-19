@@ -115,27 +115,30 @@ async function statusForTab(tab, item, publicChecks) {
   return publicChecks.get(item.key);
 }
 
-async function checkEach(items, check) {
+async function checkEach(items, reportProgress, check) {
   let next = 0;
+  let completed = 0;
   const results = new Array(items.length);
+  if (items.length) reportProgress(completed, items.length);
   const workers = Array.from({ length: Math.min(maxConcurrentChecks, items.length) }, async () => {
     while (next < items.length) {
       const index = next++;
       results[index] = await check(items[index]);
+      reportProgress(++completed, items.length);
     }
   });
   await Promise.all(workers);
   return results;
 }
 
-async function scan() {
+async function scan(reportProgress) {
   const tabs = await api.tabs.query({ url: "https://github.com/*" });
   const candidates = tabs.flatMap((tab) => {
     const item = itemForUrl(tab.url);
     return item && Number.isInteger(tab.id) ? [{ id: tab.id, item }] : [];
   });
   const publicChecks = new Map();
-  const found = await checkEach(candidates, async ({ id, item }) => {
+  const found = await checkEach(candidates, reportProgress, async ({ id, item }) => {
     try {
       const tab = await api.tabs.get(id);
       if (itemForUrl(tab.url)?.key !== item.key) return null;
@@ -159,12 +162,12 @@ function canCloseTab(tab, key) {
     (tab.discarded || tab.status !== "loading");
 }
 
-async function closeMatches(matches) {
+async function closeMatches(matches, reportProgress) {
   if (closing) return { error: "A tab cleanup is already running." };
   closing = true;
   try {
     const publicChecks = new Map();
-    const results = await checkEach(matches, async ({ id, key }) => {
+    const results = await checkEach(matches, reportProgress, async ({ id, key }) => {
       try {
         const tab = await api.tabs.get(id);
         if (!canCloseTab(tab, key)) return false;
@@ -186,11 +189,18 @@ async function closeMatches(matches) {
 
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.url !== api.runtime.getURL("popup.html")) return false;
+  const requestId = message?.requestId;
+  function reportProgress(completed, total) {
+    // The popup may close while the background operation is still running.
+    if (typeof requestId === "string") {
+      api.runtime.sendMessage({ type: "progress", requestId, completed, total }).catch(() => {});
+    }
+  }
   let operation;
   if (message?.type === "scan") {
-    operation = scan();
+    operation = scan(reportProgress);
   } else if (message?.type === "close" && Array.isArray(message.matches)) {
-    operation = closeMatches(message.matches);
+    operation = closeMatches(message.matches, reportProgress);
   } else {
     return false;
   }
