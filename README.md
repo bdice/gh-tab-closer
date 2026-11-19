@@ -12,10 +12,10 @@ Download the ZIP or clone this repository.
 ## Use
 
 1. Open **GitHub Tab Closer** from the toolbar or Extensions menu to open the review tab. Clicking the button again returns to the existing review in that window.
-2. Review the list and click **Close tabs** to close the displayed matches. Click **Rescan** to refresh the list.
+2. Review the list and click **Close tabs** to close the displayed matches. Click **Refresh** to check all GitHub issue and PR tabs again without using the cache.
 
-The review shows how many tabs it has checked during a scan and how many it has processed during cleanup.
+The review counts the tabs and windows scanned and reports unverified statuses. Successful lookups are cached for one hour across windows in the current browser session. Refresh and cleanup check GitHub for current status.
 
-The extension makes read-only requests to GitHub. It checks loaded tabs in their existing GitHub login session, and falls back to GitHub’s unauthenticated public API when a page check is unavailable. Load a sleeping private-repository tab and rescan if its status could not be verified. The extension has no telemetry and stores no tab data or credentials.
+The extension makes read-only requests to GitHub. It checks loaded tabs in their existing GitHub login session and can check unloaded tabs without waking them, using GitHub’s website and then its public API. If an unloaded private-repository tab could not be verified, open it and click **Refresh**. Cached statuses and titles stay in memory until expiry or browser restart. The extension has no telemetry and stores no credentials.
 
 The source uses plain JavaScript, HTML, and CSS. No dependencies or build step are required.

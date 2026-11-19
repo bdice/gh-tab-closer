@@ -1,5 +1,5 @@
 const api = globalThis.browser ?? globalThis.chrome;
-const rescan = document.querySelector("#rescan");
+const refreshButton = document.querySelector("#refresh");
 const summary = document.querySelector("#summary");
 const progress = document.querySelector("#progress");
 const progressBar = document.querySelector("#progress-bar");
@@ -84,15 +84,15 @@ api.runtime.onMessage.addListener((message) => {
   progressCount.hidden = false;
 });
 
-async function scan() {
-  rescan.disabled = true;
+async function scan(refresh = false) {
+  refreshButton.disabled = true;
   matches = [];
   renderMatches();
-  summary.textContent = "Checking GitHub tabs…";
+  summary.textContent = refresh ? "Checking GitHub for fresh statuses…" : "Checking GitHub tabs…";
   showDetails();
 
   try {
-    const result = await send({ type: "scan" });
+    const result = await send({ type: "scan", refresh });
     matches = result.matches;
     renderMatches();
 
@@ -105,19 +105,30 @@ async function scan() {
     }
 
     const counts = [];
+    if (result.total) {
+      const windows = `${result.windows} ${result.windows === 1 ? "window" : "windows"}`;
+      counts.push(`${tabs(result.total)} checked across ${windows}.`);
+    }
+    if (result.cached) counts.push(`Used cached status for ${tabs(result.cached)}.`);
     if (result.open) counts.push(`${tabs(result.open)} still open.`);
     if (result.unknown) counts.push(`Couldn't verify ${tabs(result.unknown)}.`);
+    if (result.unloaded) {
+      counts.push(`That includes ${result.unloaded} unloaded ${result.unloaded === 1 ? "tab" : "tabs"}.`);
+    }
+    if (result.rateLimited) {
+      counts.push(`GitHub rate-limited ${result.rateLimited} ${result.rateLimited === 1 ? "check" : "checks"}.`);
+    }
     showDetails(counts.join(" "));
   } catch (error) {
     summary.textContent = error.message || "Couldn't scan GitHub tabs.";
   } finally {
-    rescan.disabled = false;
+    refreshButton.disabled = false;
   }
 }
 
 async function closeMatches() {
   closeTabs.disabled = true;
-  rescan.disabled = true;
+  refreshButton.disabled = true;
   summary.textContent = "Verifying and closing tabs…";
   showDetails();
 
@@ -126,19 +137,19 @@ async function closeMatches() {
     matches = [];
     renderMatches();
     summary.textContent = result.closed ? `Closed ${tabs(result.closed)}` : "No tabs closed";
-    if (result.skipped) showDetails(`Skipped ${tabs(result.skipped)}. Rescan to check them again.`);
+    if (result.skipped) showDetails(`Skipped ${tabs(result.skipped)}. Refresh to check them again.`);
   } catch (error) {
     summary.textContent = error.message || "Couldn't finish closing tabs.";
     matches = [];
     renderMatches();
-    showDetails("Rescan to see which tabs are still open.");
+    showDetails("Refresh to see which tabs are still open.");
   } finally {
     closeTabs.disabled = false;
-    rescan.disabled = false;
-    rescan.focus();
+    refreshButton.disabled = false;
+    refreshButton.focus();
   }
 }
 
-rescan.addEventListener("click", scan);
+refreshButton.addEventListener("click", () => scan(true));
 closeTabs.addEventListener("click", closeMatches);
 scan();
