@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GitHub Tab Closer</title>
+    <link rel="icon" href="icons/icon-32.png">
+    <link rel="stylesheet" href="review.css">
+    <script src="review.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <div class="review-header">
+        <header>
+          <h1>GitHub Tab Closer</h1>
+          <div class="controls">
+            <button id="rescan" type="button">Rescan</button>
+            <button id="close-tabs" type="button" hidden></button>
+          </div>
+        </header>
+        <p id="summary" role="status">Checking GitHub tabs…</p>
+        <div id="progress" hidden>
+          <progress id="progress-bar" aria-labelledby="summary"></progress>
+          <p id="progress-count" hidden></p>
+        </div>
+        <p id="details" hidden></p>
+      </div>
+      <ul id="matches" aria-label="Tabs ready to close" hidden></ul>
+    </main>
+  </body>
+</html>

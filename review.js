@@ -6,7 +6,6 @@ const progressBar = document.querySelector("#progress-bar");
 const progressCount = document.querySelector("#progress-count");
 const details = document.querySelector("#details");
 const list = document.querySelector("#matches");
-const actions = document.querySelector("#actions");
 const closeTabs = document.querySelector("#close-tabs");
 
 let matches = [];
@@ -52,7 +51,7 @@ function renderMatches() {
   }
 
   list.hidden = matches.length === 0;
-  actions.hidden = list.hidden;
+  closeTabs.hidden = list.hidden;
   closeTabs.textContent = `Close ${tabs(matches.length)}`;
 }
 

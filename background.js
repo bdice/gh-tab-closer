@@ -1,6 +1,7 @@
 "use strict";
 
 const api = globalThis.browser ?? chrome;
+const reviewUrl = api.runtime.getURL("review.html");
 const github = "https://github.com";
 const timeout = 8000;
 const maxConcurrentChecks = 4;
@@ -187,11 +188,30 @@ async function closeMatches(matches, reportProgress) {
   }
 }
 
+async function openReview({ windowId }) {
+  try {
+    const [review] = await api.runtime.getContexts({
+      contextTypes: ["TAB"],
+      documentUrls: [reviewUrl],
+      windowIds: [windowId],
+    });
+    if (review) {
+      await api.tabs.update(review.tabId, { active: true });
+      return;
+    }
+  } catch {
+    // Open a new review if the existing tab closed before it could be activated.
+  }
+  await api.tabs.create({ windowId, url: reviewUrl });
+}
+
+api.action.onClicked.addListener(openReview);
+
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (sender.url !== api.runtime.getURL("popup.html")) return false;
+  if (sender.url !== reviewUrl) return false;
   const requestId = message?.requestId;
   function reportProgress(completed, total) {
-    // The popup may close while the background operation is still running.
+    // The review may close while the background operation is still running.
     if (typeof requestId === "string") {
       api.runtime.sendMessage({ type: "progress", requestId, completed, total }).catch(() => {});
     }

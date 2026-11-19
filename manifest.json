@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub Tab Closer",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Close tabs for closed GitHub issues and closed or merged pull requests.",
   "permissions": ["scripting"],
   "host_permissions": ["https://github.com/*", "https://api.github.com/*"],
@@ -20,8 +20,7 @@
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"
     },
-    "default_title": "GitHub Tab Closer",
-    "default_popup": "popup.html"
+    "default_title": "GitHub Tab Closer"
   },
   "browser_specific_settings": {
     "gecko": {
