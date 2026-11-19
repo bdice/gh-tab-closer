@@ -10,6 +10,7 @@ const rateLimited = { reason: "rate-limited" };
 const cacheReady = api.storage.session.get("statuses")
   .then(({ statuses }) => new Map(Object.entries(statuses ?? {})), () => new Map());
 let cacheWrite = Promise.resolve();
+const closingTabs = new Set();
 let closing = false;
 
 function itemForUrl(value) {
@@ -182,6 +183,10 @@ async function statusForTab(tab, item, job) {
   return status;
 }
 
+function isMatch(status) {
+  return status?.state === "closed" || status?.state === "merged";
+}
+
 async function checkEach(items, reportProgress, check) {
   let next = 0;
   let completed = 0;
@@ -191,7 +196,7 @@ async function checkEach(items, reportProgress, check) {
     while (next < items.length) {
       const index = next++;
       results[index] = await check(items[index]);
-      reportProgress(++completed, items.length);
+      reportProgress(++completed, items.length, results[index]);
     }
   });
   await Promise.all(workers);
@@ -225,7 +230,7 @@ async function scan(useCache, reportProgress) {
     unknown: unknown.length,
     unloaded: unknown.filter((tab) => tab?.discarded).length,
     rateLimited: unknown.filter((tab) => tab?.reason === rateLimited.reason).length,
-    matches: found.filter((tab) => tab?.state === "closed" || tab?.state === "merged"),
+    matches: found.filter(isMatch),
   };
 }
 
@@ -235,26 +240,39 @@ function canCloseTab(tab, key) {
     (tab.discarded || tab.status !== "loading");
 }
 
+async function closeTab({ id, key }, job) {
+  if (closingTabs.has(id)) return "skipped";
+  closingTabs.add(id);
+  try {
+    const tab = await api.tabs.get(id);
+    if (!canCloseTab(tab, key)) return "skipped";
+    const status = await statusForTab(tab, itemForUrl(tab.url), job);
+    if (status?.state === "open") return "open";
+    if (!isMatch(status) || !canCloseTab(await api.tabs.get(id), key)) return "skipped";
+    await api.tabs.remove(id);
+    return "closed";
+  } catch {
+    return "skipped";
+  } finally {
+    closingTabs.delete(id);
+  }
+}
+
+async function closeOne(match) {
+  const job = await startCheck(false);
+  const outcome = await closeTab(match, job);
+  await saveCache(job.cache);
+  return { outcome };
+}
+
 async function closeMatches(matches, reportProgress) {
   if (closing) return { error: "A tab cleanup is already running." };
   closing = true;
   try {
     const job = await startCheck(false);
-    const results = await checkEach(matches, reportProgress, async ({ id, key }) => {
-      try {
-        const tab = await api.tabs.get(id);
-        if (!canCloseTab(tab, key)) return false;
-        const status = await statusForTab(tab, itemForUrl(tab.url), job);
-        if (status?.state !== "closed" && status?.state !== "merged") return false;
-        if (!canCloseTab(await api.tabs.get(id), key)) return false;
-        await api.tabs.remove(id);
-        return true;
-      } catch {
-        return false;
-      }
-    });
+    const results = await checkEach(matches, reportProgress, (match) => closeTab(match, job));
     await saveCache(job.cache);
-    const closed = results.filter(Boolean).length;
+    const closed = results.filter((result) => result === "closed").length;
     return { closed, skipped: matches.length - closed };
   } finally {
     closing = false;
@@ -283,10 +301,11 @@ api.action.onClicked.addListener(openReview);
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.url !== reviewUrl) return false;
   const requestId = message?.requestId;
-  function reportProgress(completed, total) {
+  function reportProgress(completed, total, result) {
     // The review may close while the background operation is still running.
     if (typeof requestId === "string") {
-      api.runtime.sendMessage({ type: "progress", requestId, completed, total }).catch(() => {});
+      const match = isMatch(result) ? result : undefined;
+      api.runtime.sendMessage({ type: "progress", requestId, completed, total, match }).catch(() => {});
     }
   }
   let operation;
@@ -294,6 +313,9 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     operation = scan(message.refresh !== true, reportProgress);
   } else if (message?.type === "close" && Array.isArray(message.matches)) {
     operation = closeMatches(message.matches, reportProgress);
+  } else if (message?.type === "closeTab" && Number.isInteger(message.match?.id) &&
+             typeof message.match.key === "string") {
+    operation = closeOne(message.match);
   } else {
     return false;
   }

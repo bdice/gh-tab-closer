@@ -18,12 +18,13 @@
             <button id="close-tabs" type="button" hidden></button>
           </div>
         </header>
-        <p id="summary" role="status">Checking GitHub tabs…</p>
+        <p id="summary" role="status" tabindex="-1">Checking GitHub tabs…</p>
         <div id="progress" hidden>
           <progress id="progress-bar" aria-labelledby="summary"></progress>
           <p id="progress-count" hidden></p>
         </div>
         <p id="details" hidden></p>
+        <p id="manual-status" role="status"></p>
       </div>
       <ul id="matches" aria-label="Tabs ready to close" hidden></ul>
     </main>

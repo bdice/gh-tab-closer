@@ -92,13 +92,16 @@ p { margin: 12px 0 0; }
 }
 
 #progress-count,
-#details {
+#details,
+#manual-status {
   margin-top: 4px;
   color: var(--muted);
   font-size: 13px;
 }
 
 #progress-count { font-variant-numeric: tabular-nums; }
+
+#manual-status:empty { margin: 0; }
 
 #matches {
   margin: 0;
@@ -111,8 +114,8 @@ p { margin: 12px 0 0; }
 
 #matches li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
   gap: 14px;
   padding: 12px 16px;
   overflow-wrap: anywhere;
@@ -159,11 +162,19 @@ button {
   color: var(--on-primary);
 }
 
-button:enabled { cursor: pointer; }
+.close-tab {
+  width: 36px;
+  padding: 0;
+  font-size: 21px;
+  line-height: 1;
+}
 
-button:enabled:hover { filter: brightness(85%); }
+button:enabled:not([aria-disabled="true"]) { cursor: pointer; }
 
-button:disabled { opacity: 0.62; }
+button:enabled:not([aria-disabled="true"]):hover { filter: brightness(85%); }
+
+button:disabled,
+button[aria-disabled="true"] { opacity: 0.62; }
 
 :focus-visible {
   outline: 2px solid var(--focus);

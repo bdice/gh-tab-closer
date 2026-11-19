@@ -12,7 +12,8 @@ Download the ZIP or clone this repository.
 ## Use
 
 1. Open **GitHub Tab Closer** from the toolbar or Extensions menu to open the review tab. Clicking the button again returns to the existing review in that window.
-2. Review the list and click **Close tabs** to close the displayed matches. Click **Refresh** to check all GitHub issue and PR tabs again without using the cache.
+2. Matching tabs appear as their checks finish. Click **×** to close an individual tab during or after the scan, or click **Close tabs** when the scan finishes to close the remaining matches.
+3. Click **Refresh** to check all GitHub issue and PR tabs again without using the cache.
 
 The review counts the tabs and windows scanned and reports unverified statuses. Successful lookups are cached for one hour across windows in the current browser session. Refresh and cleanup check GitHub for current status.
 
