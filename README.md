@@ -4,10 +4,9 @@ Close tabs for closed GitHub issues and closed or merged pull requests on github
 
 ## Install locally
 
-Download the ZIP or clone this repository.
+This Firefox-specific package is version 1.4.2. Submit the unsigned XPI to Mozilla using the unlisted (On your own) distribution option, then install the signed file through about:addons > settings gear > Install Add-on From File.
 
 - **Firefox 140 or newer.** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP or `manifest.json`. Firefox removes temporary add-ons when it restarts. A permanent installation requires Mozilla signing.
-- **Chrome 121 or newer.** Extract the ZIP, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**. Select the folder containing `manifest.json`. The extension is available in the Extensions menu, where you can pin it to the toolbar.
 
 ## Use
 
@@ -17,6 +16,6 @@ Download the ZIP or clone this repository.
 
 The review counts the tabs and windows scanned and reports unverified statuses. Successful lookups are cached for one hour across windows in the current browser session. Refresh and cleanup check GitHub for current status.
 
-The extension makes read-only requests to GitHub. It checks loaded tabs in their existing GitHub login session and can check unloaded tabs without waking them, using GitHub’s website and then its public API. If an unloaded private-repository tab could not be verified, open it and click **Refresh**. Cached statuses and titles stay in memory until expiry or browser restart. The extension has no telemetry and stores no credentials.
+The extension makes read-only requests to GitHub. It checks loaded tabs in their existing GitHub login session and can check unloaded tabs without waking them, using GitHub’s website and then its public API. If an unloaded private-repository tab could not be verified, open it and click **Refresh**. Cached statuses and titles stay in memory until expiry or browser restart. The extension has no telemetry and stores no credentials. GitHub page references are sent to GitHub for status checks, including through the unauthenticated API fallback. See PRIVACY.md for details.
 
 The source uses plain JavaScript, HTML, and CSS. No dependencies or build step are required.

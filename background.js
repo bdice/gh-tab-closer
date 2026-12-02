@@ -71,12 +71,11 @@ async function readGitHubPage(url, deadline, credentials = "same-origin") {
     }
   }
 
-  if (isPull && typeof document !== "undefined") {
+  if (isPull && typeof DOMParser !== "undefined") {
     // Some accounts still receive GitHub's server-rendered pull request header.
-    // A template parses its markup without loading resources or running scripts.
-    const template = document.implementation.createHTMLDocument().createElement("template");
-    template.innerHTML = html;
-    const page = template.content;
+    // Parse into an inert document solely to read metadata and the status badge.
+    // Never insert nodes or markup from this document into the live page.
+    const page = new DOMParser().parseFromString(html, "text/html");
     const badge = page.querySelector("#partial-discussion-header .gh-header-meta .State");
     for (const state of ["open", "closed", "merged"]) {
       if (badge?.classList.contains(`State--${state}`)) {

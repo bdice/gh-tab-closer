@@ -1,13 +1,20 @@
 {
   "manifest_version": 3,
   "name": "GitHub Tab Closer",
-  "version": "1.4.0",
-  "description": "Close tabs for closed GitHub issues and closed or merged pull requests.",
-  "permissions": ["scripting", "storage"],
-  "host_permissions": ["https://github.com/*", "https://api.github.com/*"],
+  "version": "1.4.2",
+  "description": "Review GitHub issue and pull request tabs across windows, then close the ones that are closed or merged.",
+  "permissions": [
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://github.com/*",
+    "https://api.github.com/*"
+  ],
   "background": {
-    "scripts": ["background.js"],
-    "service_worker": "background.js"
+    "scripts": [
+      "background.js"
+    ]
   },
   "icons": {
     "16": "icons/icon-16.png",
@@ -27,9 +34,14 @@
       "id": "gh-tab-closer@bradleydice.com",
       "strict_min_version": "140.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "browsingActivity"
+        ]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   },
-  "minimum_chrome_version": "121"
+  "author": "bdice"
 }
