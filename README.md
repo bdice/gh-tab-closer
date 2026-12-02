@@ -1,10 +1,12 @@
 # GitHub Tab Closer
 
+[Source code and issue tracker](https://github.com/bdice/gh-tab-closer)
+
 Close tabs for closed GitHub issues and closed or merged pull requests on github.com. The review page scans across browser windows, previews matching tabs, and checks them again when you confirm. Open items, unverifiable items, and tabs that have moved to another page stay open. Pinned tabs are included.
 
 ## Install locally
 
-This Firefox-specific package is version 1.4.2. Submit the unsigned XPI to Mozilla using the unlisted (On your own) distribution option, then install the signed file through about:addons > settings gear > Install Add-on From File.
+This Firefox-specific package is version 1.4.3. Submit the unsigned XPI to Mozilla using the unlisted (On your own) distribution option, then install the signed file through about:addons > settings gear > Install Add-on From File.
 
 - **Firefox 140 or newer.** Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select the ZIP or `manifest.json`. Firefox removes temporary add-ons when it restarts. A permanent installation requires Mozilla signing.
 

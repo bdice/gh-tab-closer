@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GitHub Tab Closer",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Review GitHub issue and pull request tabs across windows, then close the ones that are closed or merged.",
   "permissions": [
     "scripting",
@@ -43,5 +43,6 @@
       "strict_min_version": "142.0"
     }
   },
-  "author": "bdice"
+  "author": "bdice",
+  "homepage_url": "https://github.com/bdice/gh-tab-closer"
 }
