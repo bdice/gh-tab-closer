@@ -19,3 +19,7 @@ The review counts the tabs and windows scanned and reports unverified statuses. 
 The extension makes read-only requests to GitHub. It checks loaded tabs in their existing GitHub login session and can check unloaded tabs without waking them, using GitHub’s website and then its public API. If an unloaded private-repository tab could not be verified, open it and click **Refresh**. Cached statuses and titles stay in memory until expiry or browser restart. The extension has no telemetry and stores no credentials. GitHub page references are sent to GitHub for status checks, including through the unauthenticated API fallback. See PRIVACY.md for details.
 
 The source uses plain JavaScript, HTML, and CSS. No dependencies or build step are required.
+
+## License
+
+Copyright 2026 Bradley Dice. Licensed under the [Apache License, Version 2.0](LICENSE).
